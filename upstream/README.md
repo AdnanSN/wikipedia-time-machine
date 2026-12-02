@@ -2,15 +2,15 @@
 
 Building the time machine meant using system-versioned tables harder than their documentation does: 13,354 real versions, dated in the past, partitioned, replayed, backed up, edited. Three things came out of that which are of use beyond this repository. Each one is a script here that anyone can run, and each is written up so that it can be handed to MariaDB as it is.
 
-> **Status, 13 November 2026:** all three are prepared in this folder and **not yet submitted**. When one is, its link goes into the last column below, in the same pull request.
+> **Status, 2 December 2026:** all three are prepared in this folder and **not yet submitted**. When one is, its link goes into the last column below, in the same pull request. Item 1 has meanwhile been reported by another team (MDEV-42485, see [section 1](#1-a-time-machine-that-goes-blank-after-its-first-edit)), so what is left to send for it is a comment.
 
 | # | What | For whom | Evidence | Submitted |
 |---|------|----------|----------|-----------|
-| 1 | `FOR SYSTEM_TIME AS OF` silently returns no rows after dated history is loaded into an `AUTO`-partitioned table | [MDEV-29674](https://jira.mariadb.org/browse/MDEV-29674) (stalled since 2022) | [mdev-29674-wrong-results.sql](mdev-29674-wrong-results.sql) | not yet |
+| 1 | `FOR SYSTEM_TIME AS OF` silently returns no rows after dated history is loaded into an `AUTO`-partitioned table | A comment on [MDEV-42485](https://jira.mariadb.org/browse/MDEV-42485), the same bug reported by another team on 26 November 2026 and confirmed by MariaDB on 10.11 to 13.1; it relates to [MDEV-29674](https://jira.mariadb.org/browse/MDEV-29674) (stalled since 2022) | [mdev-29674-wrong-results.sql](mdev-29674-wrong-results.sql) | not yet |
 | 2 | MariaDB's own briefing for AI coding agents has four examples that do not run and three claims that are wrong or out of date | [github.com/MariaDB/skills](https://github.com/MariaDB/skills) | [skill-audit/](skill-audit/) | not yet |
 | 3 | Notes on the documentation page | [System-Versioned Tables](https://mariadb.com/docs/server/reference/sql-structure/temporal-tables/system-versioned-tables) | below | not yet |
 
-All of it was observed on **MariaDB 12.3.3** (Windows 11, x64). CI runs the two scripts on 10.11, 11.4 and 12.3 and keeps their output as an artifact of every run; the audit's five checks must hold on all three, and the bug reproduction is recorded without being judged, so a fix will show up as a changed output rather than a failed build.
+All of it was observed on **MariaDB 12.3.3** (Windows 11, x64). On 2 December 2026 both scripts were run again on the current releases, **12.3.4** and **13.1.2** (the official Docker images), with the same output. CI runs the two scripts on 10.11, 11.4 and 12.3 and keeps their output as an artifact of every run; the audit's five checks must hold on all three, and the bug reproduction is recorded without being judged, so a fix will show up as a changed output rather than a failed build.
 
 ## 1. A time machine that goes blank after its first edit
 
@@ -68,13 +68,15 @@ On the full data set it is the same: 13,324 history rows in the partition for 20
 
 **What we would suggest to MariaDB:** when an `INSERT` under `system_versioning_insert_history` writes a row whose `row_end` lies beyond the last history partition of an `INTERVAL` table, raise warning 4114 (`last HISTORY partition is out of INTERVAL, need more HISTORY partitions`), as an `UPDATE` in the same situation already does; and a sentence in the documentation of `system_versioning_insert_history` saying that history partitions must exist before history is loaded.
 
-*To submit:* as a comment on MDEV-29674 with the script attached, or as a new issue linked to it. The text above is written to be pasted.
+**Already reported, 26 November 2026.** Another team hit the same thing on its own Wikipedia-style time machine and reported it as [MDEV-42485](https://jira.mariadb.org/browse/MDEV-42485), "AS OF returns no row for inserted history after AUTO adds partitions". MariaDB confirmed it the same day on 10.11, 11.4, 11.8, 12.3 and 13.1, reduced it further (one row, and `EXPLAIN PARTITIONS` before and after the `UPDATE`), and linked it to MDEV-29674. Its report covers what our two-row script shows: the empty result, `CHECK TABLE`, `REPAIR TABLE`, and declaring the partitions first. On 2 December 2026 we ran our script on the current releases, 12.3.4 (LTS) and 13.1.2 (the official Docker images): the output is the same as on 12.3.3, so the bug is still there.
+
+*To submit:* a short comment on MDEV-42485, not a second ticket and not a comment on MDEV-29674. What it can add: a second, independent case on real data (13,312 misplaced rows, 27 articles as of June 2010 before the first `UPDATE` and 0 after); `ALTER TABLE ... ADD PARTITION` as a second workaround, which moves the misplaced rows; and the suggestion of warning 4114 and a sentence in the documentation of `system_versioning_insert_history`.
 
 ## 2. MariaDB's agent skill, tested line by line
 
 MariaDB publishes short briefings that AI coding agents read before they write MariaDB code ([github.com/MariaDB/skills](https://github.com/MariaDB/skills), MIT licence, "contributions and feedback welcome via pull requests"). One of the eight is about system-versioned tables. An agent that follows it writes what it shows, so every example in it has to run.
 
-[skill-audit/run.sql](skill-audit/run.sql) runs each example and tests each claim that can be tested on one server, against the briefing as of commit `f5016dc` (4 June 2026; the audited copy is [skill-audit/SKILL.audited.md](skill-audit/SKILL.audited.md)). Of 32 items, 22 hold. The other ten ([full output](skill-audit/results-mariadb-12.3.3.txt)):
+[skill-audit/run.sql](skill-audit/run.sql) runs each example and tests each claim that can be tested on one server, against the briefing as of commit `f5016dc` (4 June 2026; the audited copy is [skill-audit/SKILL.audited.md](skill-audit/SKILL.audited.md); on 2 December 2026 the file in MariaDB/skills was still the same). Of 32 items, 22 hold. The other ten ([full output](skill-audit/results-mariadb-12.3.3.txt)):
 
 | In the skill | On a real server | |
 |---|---|---|
