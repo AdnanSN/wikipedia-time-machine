@@ -2,13 +2,13 @@
 
 Building the time machine meant using system-versioned tables harder than their documentation does: 13,354 real versions, dated in the past, partitioned, replayed, backed up, edited. Three things came out of that which are of use beyond this repository. Each one is a script here that anyone can run, and each is written up so that it can be handed to MariaDB as it is.
 
-> **Status, 3 December 2026:** items 1 and 2 are submitted (links in the last column below); item 3, the notes on the documentation page, is prepared and not yet sent. Item 1 had meanwhile been reported by another team (MDEV-42485, see [section 1](#1-a-time-machine-that-goes-blank-after-its-first-edit)), so for it we sent a comment.
+> **Status, 3 December 2026:** all three are submitted (links in the last column below). Item 1 had meanwhile been reported by another team (MDEV-42485, see [section 1](#1-a-time-machine-that-goes-blank-after-its-first-edit)), so for it we sent a comment.
 
 | # | What | For whom | Evidence | Submitted |
 |---|------|----------|----------|-----------|
 | 1 | `FOR SYSTEM_TIME AS OF` silently returns no rows after dated history is loaded into an `AUTO`-partitioned table | A comment on [MDEV-42485](https://jira.mariadb.org/browse/MDEV-42485), the same bug reported by another team on 26 November 2026 and confirmed by MariaDB on 10.11 to 13.1; it relates to [MDEV-29674](https://jira.mariadb.org/browse/MDEV-29674) (stalled since 2022) | [mdev-29674-wrong-results.sql](mdev-29674-wrong-results.sql) | [comment on MDEV-42485](https://jira.mariadb.org/browse/MDEV-42485), 3 December 2026 |
 | 2 | MariaDB's own briefing for AI coding agents has four examples that do not run and three claims that are wrong or out of date | [github.com/MariaDB/skills](https://github.com/MariaDB/skills) | [skill-audit/](skill-audit/) | [MariaDB/skills#35](https://github.com/MariaDB/skills/pull/35), 3 December 2026 |
-| 3 | Notes on the documentation page | [System-Versioned Tables](https://mariadb.com/docs/server/reference/sql-structure/temporal-tables/system-versioned-tables) | below | not yet |
+| 3 | Notes on the documentation page | [System-Versioned Tables](https://mariadb.com/docs/server/reference/sql-structure/temporal-tables/system-versioned-tables) | below | [mariadb-docs#1775](https://github.com/mariadb-corporation/mariadb-docs/issues/1775), 3 December 2026 |
 
 All of it was observed on **MariaDB 12.3.3** (Windows 11, x64). On 2 December 2026 both scripts were run again on the current releases, **12.3.4** and **13.1.2** (the official Docker images), with the same output. CI runs the two scripts on 10.11, 11.4 and 12.3 and keeps their output as an artifact of every run; the audit's five checks must hold on all three, and the bug reproduction is recorded without being judged, so a fix will show up as a changed output rather than a failed build.
 
@@ -110,6 +110,8 @@ git diff --no-index upstream/skill-audit/SKILL.audited.md upstream/skill-audit/S
 ## 3. Notes on the documentation page
 
 Small things on [System-Versioned Tables](https://mariadb.com/docs/server/reference/sql-structure/temporal-tables/system-versioned-tables), as read on 12 November 2026:
+
+*Submitted* on 3 December 2026 as [issue #1775](https://github.com/mariadb-corporation/mariadb-docs/issues/1775) on mariadb-corporation/mariadb-docs, the repository behind the documentation. By then MariaDB had changed the page (2 December) and added a page [Loading Existing History](https://mariadb.com/docs/server/reference/sql-structure/temporal-tables/loading-existing-history), which cover the notes on `system_versioning_insert_history` and on `OPTIMIZE TABLE` below. The other four were re-run on 13.1.2 and are in the issue.
 
 - **Two sentences contradict each other** under *Removing Old History*: "The TRUNCATE TABLE statement drops all historical records from a system-versioned table." is followed directly by "Historic data is protected from TRUNCATE statements ... an Error 4137 is instead raised". The second is what the server does.
 - **`system_versioning_insert_history` has one line.** What we had to find out by trying, and what [docs/decisions/0001-time-model.md](../docs/decisions/0001-time-model.md) now records: a row given only `row_start` becomes a current row; an empty or negative period is error 4112; overlapping periods and gaps are accepted; it needs no privilege beyond `INSERT`; history partitions must exist first (section 1).
