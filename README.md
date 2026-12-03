@@ -382,9 +382,9 @@ And for Wikipedia itself? Three of these are its daily business: administrators 
 
 ## What we found for MariaDB
 
-Three things of use beyond this repository, each a script anyone can run, written up in [upstream/README.md](upstream/README.md) so that they can be handed to MariaDB as they are. **They are prepared and not yet submitted** (13 November 2026).
+Three things of use beyond this repository, each a script anyone can run, written up in [upstream/README.md](upstream/README.md) so that they can be handed to MariaDB as they are. **They are prepared and not yet submitted** (2 December 2026).
 
-1. **Wrong results, silently.** The blank time machine described above, reduced to two rows in [upstream/mdev-29674-wrong-results.sql](upstream/mdev-29674-wrong-results.sql). It is a consequence of [MDEV-29674](https://jira.mariadb.org/browse/MDEV-29674), stalled since 2022, whose report shows a row in the wrong partition but not that queries then return nothing, and considers a restore from a dump (not affected) but not a migration of existing history (affected). `CHECK TABLE` says OK until the first `UPDATE`; afterwards it reports misplaced rows, and `REPAIR TABLE` fixes them.
+1. **Wrong results, silently.** The blank time machine described above, reduced to two rows in [upstream/mdev-29674-wrong-results.sql](upstream/mdev-29674-wrong-results.sql). It is a consequence of [MDEV-29674](https://jira.mariadb.org/browse/MDEV-29674), stalled since 2022, whose report shows a row in the wrong partition but not that queries then return nothing, and considers a restore from a dump (not affected) but not a migration of existing history (affected). `CHECK TABLE` says OK until the first `UPDATE`; afterwards it reports misplaced rows, and `REPAIR TABLE` fixes them. Another team reported the same wrong result independently on 26 November 2026 as [MDEV-42485](https://jira.mariadb.org/browse/MDEV-42485), which MariaDB confirmed on 10.11 to 13.1 and linked to MDEV-29674, so our reproduction goes there as a comment, not into a second ticket.
 2. **MariaDB's agent skill, tested line by line.** MariaDB publishes [briefings for AI coding agents](https://github.com/MariaDB/skills); one covers system-versioned tables. [upstream/skill-audit/run.sql](upstream/skill-audit/run.sql) runs its 32 examples and claims: 22 hold, 4 examples fail as written (a reserved word as a column name, a partition list the server refuses, two `DROP PARTITION`s that cannot work), 2 claims are wrong, 1 warns of a bug fixed in 2021, and 3 things that trip people up are missing. [upstream/skill-audit/SKILL.proposed.md](upstream/skill-audit/SKILL.proposed.md) is the corrected file, with a new section on importing existing history.
 3. **Notes on the documentation page**, including two sentences that contradict each other about `TRUNCATE`.
 
@@ -464,4 +464,9 @@ Who did what is in the git history, pull request by pull request, and [docs/PLAN
 
 We use AI coding tools and record every use, with its prompt, in [docs/AI_USE.md](docs/AI_USE.md). How we work: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The article text is from English Wikipedia, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); its authors are the editors named in each revision.
+## Licence
+
+Our code, SQL and documentation are under the [MIT License](LICENSE). Two parts of the repository come from others and keep their own licences:
+
+- **The article text** in [data/revisions/](data/revisions/) is from English Wikipedia, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); its authors are the editors named in each revision (see [data/README.md](data/README.md)).
+- **MariaDB's agent skill** in [upstream/skill-audit/](upstream/skill-audit/) (`SKILL.audited.md`, and `SKILL.proposed.md`, which is our edit of it) is under the MIT License of [MariaDB/skills](https://github.com/MariaDB/skills), copied in [LICENSE.MariaDB-skills](upstream/skill-audit/LICENSE.MariaDB-skills).

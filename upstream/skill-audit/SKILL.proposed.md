@@ -5,7 +5,7 @@ description: "Best practices for MariaDB system-versioned (temporal) tables — 
 
 # MariaDB System-Versioned Tables
 
-*Last updated: 2026-06-04*
+*Last updated: 2026-12-02*
 
 System-versioned tables automatically record the full history of every row change — no triggers, no application logic, no separate audit tables. MariaDB tracks what the data looked like at any point in the past, built directly into the storage engine.
 
@@ -145,7 +145,7 @@ What to tell the user before they rely on it:
 
 - **The server checks almost nothing.** A version whose start is not before its end is refused (error 4112), and so are two versions of a row with the same end (duplicate key, because `ROW_END` is part of the primary key). Overlapping versions and gaps are accepted without a word; an overlap makes `AS OF` return two rows for one primary key. Validate the imported history yourself (each version must end exactly when the next one starts).
 - **Second-precision sources need care.** Two changes of one row in the same second would give a version that starts and ends at the same instant. Spread them, for example one microsecond apart, which is why the columns above are `TIMESTAMP(6)`.
-- **Declare history partitions before loading, never rely on `AUTO` to make them.** An `INSERT` never creates history partitions, even when it writes history. Rows whose `ROW_END` lies beyond the last existing history partition are put into that last partition; later, the first `UPDATE` or `DELETE` makes `AUTO` add the missing partitions without moving those rows, and from then on partition pruning hides them: `FOR SYSTEM_TIME AS OF` returns nothing, with no error (MDEV-29674). `CHECK TABLE` then reports `Found a misplaced row` and `REPAIR TABLE` moves the rows. Avoid it by creating all partitions up front: `PARTITION BY SYSTEM_TIME INTERVAL 1 YEAR STARTS '2015-01-01 00:00:00' AUTO PARTITIONS 13`.
+- **Declare history partitions before loading, never rely on `AUTO` to make them.** An `INSERT` never creates history partitions, even when it writes history. Rows whose `ROW_END` lies beyond the last existing history partition are put into that last partition; later, the first `UPDATE` or `DELETE` makes `AUTO` add the missing partitions without moving those rows, and from then on partition pruning hides them: `FOR SYSTEM_TIME AS OF` returns nothing, with no error (MDEV-42485, related to MDEV-29674). `CHECK TABLE` then reports `Found a misplaced row` and `REPAIR TABLE` moves the rows. Avoid it by creating all partitions up front: `PARTITION BY SYSTEM_TIME INTERVAL 1 YEAR STARTS '2015-01-01 00:00:00' AUTO PARTITIONS 13`.
 - It only works while `secure_timestamp` allows a session to change its timestamp (the default, `NO`). No privilege beyond `INSERT` on the table is needed, so under that default every account that can insert can also write history with any dates.
 - Do not hard-code the "still current" value of `ROW_END` (2038-01-19 before 11.5, 2106-02-07 from 11.5 on 64-bit). Test `ROW_END > NOW(6)`, or query without `FOR SYSTEM_TIME`.
 
