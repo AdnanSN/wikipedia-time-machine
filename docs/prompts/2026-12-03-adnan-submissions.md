@@ -13,6 +13,6 @@
 - this file and its row in `docs/AI_USE.md`
 - in the starter project, outside this repository: the MDEV-42788 link in its README, on branch `adnan/link-mdev-42788`
 
-**Not done:** item 3, the notes on the documentation page, waits for the covering mail that says where they go.
+**Later the same day, item 3:** Adnan asked for the documentation notes next. The covering mail was not in Gmail, so the agent took the channel MariaDB names in its documentation repository's CONTRIBUTING.md (mariadb-corporation/mariadb-docs on GitHub; an issue, which needs no contributor agreement). It read the live page first: MariaDB had changed it on 2 December and added a page "Loading Existing History", which cover two of our six notes. It re-ran the other four on MariaDB 13.1.2 (all still hold), drafted the issue and put it on the clipboard; Adnan opened it as [mariadb-docs#1775](https://github.com/mariadb-corporation/mariadb-docs/issues/1775). Then it updated section 3 of `upstream/README.md`, its table and status line, and `README.md`, on branch `adnan/docs-notes-submitted`.
 
 **Checked by:** Adnan reviews the diff in the pull request, and a teammate approves it before it is merged.
